@@ -16,7 +16,7 @@ export function ThemeButton() {
 const LINKS = {
   owner: [['/owner', 'Dashboard'], ['/owner/issues', 'Issue fabric'], ['/owner/work', 'Work entries'], ['/owner/designs', 'Designs'],
     ['/owner/employees', 'Employees'], ['/owner/recycle', 'Recycle bin'], ['/owner/logins', 'Login history'], ['/account', 'Account']],
-  employee: [['/employee', 'My fabric'], ['/employee/history', 'My history'], ['/account', 'Account']],
+  employee: [['/employee', 'My fabric'], ['/employee/calculator', 'Fabric calculator'], ['/employee/history', 'My history'], ['/account', 'Account']],
 };
 
 export default function Layout() {

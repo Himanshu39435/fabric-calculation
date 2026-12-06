@@ -11,6 +11,7 @@ const Designs = lazy(() => import('./pages/Designs.jsx'));
 const Employees = lazy(() => import('./pages/Employees.jsx'));
 const Logins = lazy(() => import('./pages/Logins.jsx'));
 const EmployeeDashboard = lazy(() => import('./pages/EmployeeDashboard.jsx'));
+const FabricCalculator = lazy(() => import('./pages/FabricCalculator.jsx'));
 const WorkHistory = lazy(() => import('./pages/WorkHistory.jsx'));
 const Account = lazy(() => import('./pages/Account.jsx'));
 const RecycleBin = lazy(() => import('./pages/RecycleBin.jsx'));
@@ -52,6 +53,7 @@ export default function App() {
         ) : (
           <>
             <Route path="/employee" element={<EmployeeDashboard />} />
+            <Route path="/employee/calculator" element={<FabricCalculator />} />
             <Route path="/employee/history" element={<WorkHistory />} />
           </>
         )}

@@ -7,7 +7,6 @@ import * as v from '../lib/validate.js';
 import { calculate } from '../lib/calc.js';
 
 const router = Router();
-router.use(requireRole('owner'));
 
 const schema = z.object({
   name: v.name,
@@ -42,12 +41,13 @@ async function saveSizes(db, designId, sizes) {
   }
 }
 
-router.get('/', async (_req, res) => {
-  const { rows } = await query(`${SELECT} GROUP BY d.id ORDER BY d.active DESC, d.id`);
+router.get('/', requireRole('owner', 'employee'), async (req, res) => {
+  const activeOnly = req.user.role === 'employee' ? 'WHERE d.active = TRUE' : '';
+  const { rows } = await query(`${SELECT} ${activeOnly} GROUP BY d.id ORDER BY d.active DESC, d.id`);
   res.json(rows);
 });
 
-router.post('/', async (req, res) => {
+router.post('/', requireRole('owner'), async (req, res) => {
   const b = v.parse(schema, req.body);
   const design = await tx(async (db) => {
     const r = await db.query('INSERT INTO designs (name, code, active) VALUES ($1,$2,$3) RETURNING id',
@@ -58,7 +58,7 @@ router.post('/', async (req, res) => {
   res.status(201).json(design);
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('owner'), async (req, res) => {
   const designId = v.parse(v.id, req.params.id);
   const b = v.parse(schema, req.body);
   const design = await tx(async (db) => {
@@ -71,10 +71,12 @@ router.put('/:id', async (req, res) => {
   res.json(design);
 });
 
-router.post('/:id/calculate', async (req, res) => {
+router.post('/:id/calculate', requireRole('owner', 'employee'), async (req, res) => {
   const designId = v.parse(v.id, req.params.id);
   const { meters } = v.parse(z.object({ meters: v.twoDecimals(1000000) }), req.body);
-  res.json(calculate(meters, (await getDesign(designId)).sizes));
+  const design = await getDesign(designId);
+  if (req.user.role === 'employee' && !design.active) throw new HttpError(404, 'Design not found');
+  res.json(calculate(meters, design.sizes));
 });
 
 export default router;

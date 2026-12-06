@@ -128,6 +128,7 @@ docker compose start app
 
 - Targets are saved when fabric is issued. Editing a design affects new issues only.
 - Employees cannot enter more than the pending pieces. The Owner can delete a wrong entry.
+- Employees can estimate pieces for active Owner-configured designs in Fabric calculator; estimates do not issue fabric.
 - A fabric issue can be cancelled only if no work is recorded on it.
 - Leftover fabric = fabric issued - fabric needed for the targets.
 - Dashboard and report date filters use the issue date; Work entries filters use the work date.

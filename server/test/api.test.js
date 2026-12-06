@@ -58,7 +58,16 @@ test('full owner and employee flow', { skip: !url && 'set TEST_DATABASE_URL to r
   assert.equal((await emp('POST', '/auth/login', { identifier: '9000000002', password: 'Ravi12345' })).status, 200);
   assert.equal((await other('POST', '/auth/login', { identifier: 'sita', password: 'Sita12345' })).status, 200);
 
-  for (const [m, p] of [['GET', '/employees'], ['GET', '/designs'], ['POST', '/issues'], ['GET', '/reports/excel'],
+  const availableDesigns = await emp('GET', '/designs');
+  assert.equal(availableDesigns.status, 200);
+  assert.deepEqual(availableDesigns.data.map((d) => d.id), designs.map((d) => d.id));
+  assert.equal((await emp('POST', `/designs/${designs[0].id}/calculate`, { meters: 500 })).data.totalPcs, 250);
+  await owner('PUT', `/designs/${designs[0].id}`, { ...designs[0], active: false });
+  assert.equal((await emp('GET', '/designs')).data.some((d) => d.id === designs[0].id), false);
+  assert.equal((await emp('POST', `/designs/${designs[0].id}/calculate`, { meters: 500 })).status, 404);
+  await owner('PUT', `/designs/${designs[0].id}`, designs[0]);
+
+  for (const [m, p] of [['GET', '/employees'], ['POST', '/designs'], ['POST', '/issues'], ['GET', '/reports/excel'],
     ['GET', '/reports/pdf'], ['GET', '/dashboard/login-history'], ['DELETE', '/production/1'], ['DELETE', '/issues/1']]) {
     assert.equal((await emp(m, p)).status, 403, `${m} ${p}`);
     assert.equal((await client()(m, p)).status, 401, `${m} ${p} anonymous`);
