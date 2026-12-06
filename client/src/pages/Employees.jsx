@@ -23,7 +23,7 @@ function EmployeeForm({ mode, user, onClose, onSaved }) {
         <>
           <Field label="Full name" required autoComplete="off" {...bind('name')} />
           <Field label="Username" required autoCapitalize="none" autoComplete="off"
-            pattern="[A-Za-z0-9@._-]+" title="Letters, numbers, @, dot, dash and underscore"
+            pattern={'[A-Za-z0-9@._\\-]+'} title="Letters, numbers, @, dot, dash and underscore"
             {...bind('username')} />
           <Field label="Mobile number (optional)" inputMode="numeric" autoComplete="off" {...bind('mobile')} />
         </>
