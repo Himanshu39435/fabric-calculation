@@ -87,7 +87,7 @@ Check the provider's current plans: free tiers may sleep or expire databases.
 
 ### Option C: Netlify frontend with the Render API
 
-The Netlify build uses `client/dist` and proxies `/api/*` to
+The Netlify build runs from the `client` directory, publishes `dist`, and proxies `/api/*` to
 `https://fabric-calculation.onrender.com`. The proxy keeps API requests on the
 Netlify origin so the session cookie works without cross-origin browser settings.
 The Render service must have its database and server environment variables
