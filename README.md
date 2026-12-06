@@ -85,6 +85,15 @@ Update later: replace the files and run the same `up -d --build` command. Data s
 
 Check the provider's current plans: free tiers may sleep or expire databases.
 
+### Option C: Netlify frontend with the Render API
+
+The Netlify build uses `client/dist` and proxies `/api/*` to
+`https://fabric-calculation.onrender.com`. The proxy keeps API requests on the
+Netlify origin so the session cookie works without cross-origin browser settings.
+The Render service must have its database and server environment variables
+configured as in Option B. After pushing changes, trigger a Netlify deploy and
+open the site again.
+
 ## 5. Backup and restore
 
 - Docker: a backup is written to `./backups` when the service starts and then every 24 hours (14 days kept).
