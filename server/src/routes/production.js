@@ -86,14 +86,18 @@ router.get('/recycle', requireRole('owner'), async (req, res) => {
   res.json({ rows: rows.rows, total: count.rows[0].n, page: f.page, limit: f.limit });
 });
 
-// Soft delete a wrong entry: pieces go back to pending and the Owner can restore it.
-router.delete('/:id', requireRole('owner'), async (req, res) => {
+// Employees can only remove their own entries; all deletes remain recoverable by the Owner.
+router.delete('/:id', requireRole('owner', 'employee'), async (req, res) => {
   const entryId = v.parse(v.id, req.params.id);
   await tx(async (db) => {
+    const employeeOnly = req.user.role === 'employee' ? ' AND employee_id=$3' : '';
+    const params = req.user.role === 'employee'
+      ? [entryId, req.user.id, req.user.id]
+      : [entryId, req.user.id];
     const { rows } = await db.query(
       `UPDATE production_entries SET deleted_at=now(), deleted_by=$2
-       WHERE id=$1 AND deleted_at IS NULL RETURNING item_id, pcs`,
-      [entryId, req.user.id]);
+       WHERE id=$1 AND deleted_at IS NULL${employeeOnly} RETURNING item_id, pcs`,
+      params);
     if (!rows[0]) throw new HttpError(404, 'Entry not found');
     await db.query('UPDATE issue_items SET completed_pcs = completed_pcs - $2 WHERE id=$1', [rows[0].item_id, rows[0].pcs]);
   });

@@ -68,7 +68,7 @@ test('full owner and employee flow', { skip: !url && 'set TEST_DATABASE_URL to r
   await owner('PUT', `/designs/${designs[0].id}`, designs[0]);
 
   for (const [m, p] of [['GET', '/employees'], ['POST', '/designs'], ['POST', '/issues'], ['GET', '/reports/excel'],
-    ['GET', '/reports/pdf'], ['GET', '/dashboard/login-history'], ['DELETE', '/production/1'], ['DELETE', '/issues/1']]) {
+    ['GET', '/reports/pdf'], ['GET', '/dashboard/login-history'], ['DELETE', '/issues/1']]) {
     assert.equal((await emp(m, p)).status, 403, `${m} ${p}`);
     assert.equal((await client()(m, p)).status, 401, `${m} ${p} anonymous`);
   }
@@ -97,9 +97,23 @@ test('full owner and employee flow', { skip: !url && 'set TEST_DATABASE_URL to r
 
   const history = (await emp('GET', '/production')).data;
   assert.equal(history.total, 2);
-  assert.equal((await owner('DELETE', `/production/${history.rows[0].id}`)).status, 200);
+  const removedEntryId = history.rows[0].id;
+  assert.equal((await other('DELETE', `/production/${removedEntryId}`)).status, 404, 'employee cannot remove another employee entry');
+  assert.equal((await emp('DELETE', `/production/${removedEntryId}`)).status, 200);
+  assert.equal((await emp('GET', '/production')).data.total, 1);
+  assert.equal((await owner('GET', '/production/recycle')).data.total, 1);
+  assert.equal((await owner('POST', `/production/${removedEntryId}/restore`)).status, 200);
+  assert.equal((await emp('GET', '/production')).data.total, 2);
+  assert.equal((await emp('DELETE', `/production/${removedEntryId}`)).status, 200);
+  assert.equal((await owner('DELETE', `/production/${removedEntryId}/permanent`)).status, 200);
+  assert.equal((await owner('GET', '/production/recycle')).data.total, 0);
+  const remainingEntry = (await emp('GET', '/production')).data.rows[0];
+  assert.equal((await owner('DELETE', `/production/${remainingEntry.id}`)).status, 200);
+  assert.equal((await owner('GET', '/production/recycle')).data.total, 1, 'Owner delete is recoverable');
+  assert.equal((await owner('DELETE', `/production/${remainingEntry.id}/permanent`)).status, 200);
+  assert.equal((await owner('GET', '/production/recycle')).data.total, 0);
   totals = (await owner('GET', '/dashboard/summary')).data.totals;
-  assert.equal(totals.completed, 3);
+  assert.equal(totals.completed, 0);
 
   const xlsx = await owner('GET', `/reports/excel?design=${d.id}`);
   assert.equal(xlsx.data.subarray(0, 2).toString(), 'PK');

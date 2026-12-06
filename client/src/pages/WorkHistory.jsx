@@ -13,8 +13,9 @@ export default function WorkHistory() {
   const action = useAction();
   const change = (v) => { setFilters(v); setPage(1); };
   const remove = async (r) => {
-    if (!window.confirm(`Delete ${r.pcs} pcs (${r.size}) by ${r.employee_name}? They go back to pending.`)) return;
-    if (await action.run(() => api.del(`/production/${r.id}`), 'Entry deleted.')) q.reload();
+    const employee = isOwner ? ` by ${r.employee_name}` : '';
+    if (!window.confirm(`Move ${r.pcs} pcs (${r.size})${employee} to the Recycle Bin? The Owner can restore or permanently delete it there.`)) return;
+    if (await action.run(() => api.del(`/production/${r.id}`), 'Entry moved to Recycle Bin.')) q.reload();
   };
   return (
     <>
@@ -28,11 +29,11 @@ export default function WorkHistory() {
       <Alert {...action} />
       <Loader q={q}>{(d) => (
         <>
-          <Table head={['Work date', ...(isOwner ? ['Employee'] : []), 'Design', 'Issue', 'Size', 'Pcs', ...(isOwner ? [''] : [])]}
+          <Table head={['Work date', ...(isOwner ? ['Employee'] : []), 'Design', 'Issue', 'Size', 'Pcs', 'Actions']}
             rows={d.rows.map((r) => ({
               key: r.id,
               cells: [day(r.work_date), ...(isOwner ? [r.employee_name] : []), r.design_name, `#${r.issue_id}`, <b>{r.size}</b>, <b>{r.pcs}</b>,
-                ...(isOwner ? [<button className="btn btn-soft text-sm" disabled={action.busy} onClick={() => remove(r)}>Delete</button>] : [])],
+                <button className="btn btn-soft text-sm" disabled={action.busy} onClick={() => remove(r)}>Delete</button>],
             }))} />
           <Pager data={d} onPage={setPage} />
         </>
